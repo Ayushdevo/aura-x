@@ -322,12 +322,16 @@ document.addEventListener("DOMContentLoaded", () => {
         `).join("");
 
         // Setup Life Quotes rotation
-        const quotes = data.life_quotes || [
+        const fallbackQuotes = [
             "The best way to predict the future is to invent it.",
             "Data is the new oil, but only if it's refined into intelligence.",
             "Perfection is achieved when there is nothing left to take away."
         ];
         
+        const suppliedQuotes = Array.isArray(data.life_quotes)
+            ? data.life_quotes.filter(quote => typeof quote === "string" && quote.trim())
+            : [];
+        const quotes = suppliedQuotes.length ? suppliedQuotes : fallbackQuotes;
         const quoteDisplay = document.getElementById("quote-display");
         const nextQuoteBtn = document.getElementById("next-quote-btn");
         let currentQuoteIndex = 0;
@@ -352,11 +356,14 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
-        // Auto rotate quotes every 12 seconds
-        setInterval(() => {
-            currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
-            showQuote(currentQuoteIndex);
-        }, 12000);
+        if (quotes.length > 1) {
+            setInterval(() => {
+                currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+                showQuote(currentQuoteIndex);
+            }, 12000);
+        } else if (nextQuoteBtn) {
+            nextQuoteBtn.disabled = true;
+        }
     }
 
     function renderSkillsGroup(elementId, items) {
