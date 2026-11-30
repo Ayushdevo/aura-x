@@ -391,6 +391,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Click handler for quick prompts
     document.querySelectorAll(".quick-prompt-btn").forEach(btn => {
         btn.addEventListener("click", () => {
+            if (isSendingMessage || isResettingSession) return;
             chatInput.value = btn.textContent;
             sendMessage();
         });
