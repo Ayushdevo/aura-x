@@ -276,7 +276,7 @@
                     </div>
 
                     <div class="chat-input-area">
-                        <input type="text" id="chat-input"
+                        <input type="text" id="chat-input" maxlength="4000"
                             placeholder="Ask me anything about my experience or skills..." autocomplete="off">
                         <button id="send-btn" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i>
                             Send</button>
@@ -391,7 +391,7 @@
                             <h3><i class="fa-solid fa-chart-pie"></i> Recruiters Compatibility Checker</h3>
                             <p class="subtext">Paste your job description below. The AI Digital Twin will compare
                                 requirements against its vector database and compute compatibility metrics.</p>
-                            <textarea id="jd-input"
+                            <textarea id="jd-input" maxlength="16000"
                                 placeholder="Paste the job description or role requirements here..."></textarea>
                             <button id="analyze-btn" class="btn btn-primary btn-block"><i class="fa-solid fa-atom"></i>
                                 Run Fit Analysis</button>
