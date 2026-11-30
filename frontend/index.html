@@ -224,7 +224,7 @@
                         <div class="quotes-wrapper">
                             <div class="quotes-header">
                                 <span><i class="fa-solid fa-quote-left text-accent"></i> Life Philosophy</span>
-                                <button id="next-quote-btn" class="icon-btn" title="Next Quote"><i
+                                <button id="next-quote-btn" class="icon-btn" title="Next Quote" aria-label="Next quote"><i
                                         class="fa-solid fa-arrows-rotate"></i></button>
                             </div>
                             <div class="quote-text-container">
@@ -260,7 +260,7 @@
                         </div>
                     </div>
 
-                    <div class="chat-body" id="chat-messages">
+                    <div class="chat-body" id="chat-messages" role="log" aria-label="Chat conversation">
                         <div class="message system-message">
                             <p>Hi, I am Ayush's Digital Twin. I can talk about my projects, internships, education at
                                 IIT, or analyze how my skills map to your job requirements. I am programmed to be
@@ -397,7 +397,7 @@
                                 Run Fit Analysis</button>
                         </div>
 
-                        <div class="result-panel" id="analysis-results">
+                        <div class="result-panel" id="analysis-results" aria-live="polite">
                             <div class="empty-state">
                                 <i class="fa-solid fa-robot pulse"></i>
                                 <p>Waiting for job description input...</p>
