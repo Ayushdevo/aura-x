@@ -1,6 +1,8 @@
 import json
 import os
 import math
+import re
+import unicodedata
 import urllib.request
 import urllib.error
 
@@ -209,8 +211,9 @@ class LightweightVectorDB:
         """Fraction of query terms found in a document, excluding stop words."""
         stop_words = {"the", "a", "an", "and", "or", "but", "in", "on", "at", "for", "with", "is", "are", "was", "were", "to", "of", "about", "ayush", "tiwari"}
         def terms(text):
-            stripped = (word.strip(".,?!()\"':;") for word in text.lower().split())
-            return {word for word in stripped if word and word not in stop_words}
+            normalized = unicodedata.normalize("NFKC", text).casefold()
+            tokens = re.findall(r"[^\W_]+(?:\+\+|#)?", normalized)
+            return {word for word in tokens if word not in stop_words}
 
         query_words = terms(query)
         doc_words = terms(doc)
