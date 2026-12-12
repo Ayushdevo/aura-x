@@ -3,6 +3,8 @@ import os
 import math
 import re
 import unicodedata
+import tempfile
+from pathlib import Path
 import urllib.request
 import urllib.error
 
@@ -174,15 +176,24 @@ class LightweightVectorDB:
         # on the next startup rather than permanently disabling embeddings.
         if self.chunks and successful_embeddings == len(self.chunks):
             try:
-                with open(CACHE_FILE, "w", encoding="utf-8") as f:
-                    json.dump({
-                        "model": self.model,
-                        "chunks": self.chunks,
-                        "embeddings": self.embeddings
-                    }, f, indent=2)
+                self._save_cache()
                 print("Vector index cached successfully.")
             except Exception as e:
                 print(f"Failed to save embedding cache: {e}")
+
+    def _save_cache(self):
+        path = Path(CACHE_FILE)
+        staged = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                             prefix=".embeddings-", delete=False) as stream:
+                staged = Path(stream.name)
+                json.dump({"model": self.model, "chunks": self.chunks, "embeddings": self.embeddings},
+                          stream, indent=2, allow_nan=False)
+            staged.replace(path)
+        finally:
+            if staged is not None:
+                staged.unlink(missing_ok=True)
 
     @staticmethod
     def valid_vector(vector) -> bool:

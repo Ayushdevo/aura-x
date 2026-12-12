@@ -57,3 +57,19 @@ class CacheTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_failed_cache_write_preserves_the_last_complete_file():
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "cache.json"
+        path.write_text("previous", encoding="utf-8")
+        db = LightweightVectorDB.__new__(LightweightVectorDB)
+        db.model, db.chunks, db.embeddings = "embed", [], [[1.0, 0.0]]
+        with patch("backend.vector_db.CACHE_FILE", str(path)), patch(
+            "backend.vector_db.json.dump", side_effect=OSError("disk full")
+        ):
+            import pytest
+            with pytest.raises(OSError, match="disk full"):
+                db._save_cache()
+        assert path.read_text(encoding="utf-8") == "previous"
+        assert list(path.parent.iterdir()) == [path]
