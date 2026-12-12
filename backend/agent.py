@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import urllib.request
 import urllib.error
 import threading
@@ -7,6 +8,15 @@ from backend.vector_db import LightweightVectorDB
 
 class AnalysisUnavailable(Exception):
     """The provider did not return a usable compatibility analysis."""
+
+
+def unique_analysis_fields(pairs):
+    parsed = {}
+    for key, value in pairs:
+        if key in parsed:
+            raise ValueError(f"Duplicate analysis field: {key}")
+        parsed[key] = value
+    return parsed
 
 
 # In-memory session database: session_id -> list of message dicts
@@ -165,14 +175,12 @@ Perform a deep analysis and output ONLY a valid JSON object matching the followi
         try:
             raw_reply = self._call_openrouter_with_fallbacks(messages, temperature=0.1).strip()
             
-            # Strip potential markdown formatting if returned
-            if raw_reply.startswith("```json"):
-                raw_reply = raw_reply[7:]
-            if raw_reply.endswith("```"):
-                raw_reply = raw_reply[:-3]
-            raw_reply = raw_reply.strip()
-            
-            analysis = json.loads(raw_reply)
+            # Accept a whole JSON fence, not an answer with extra prose.
+            fenced = re.fullmatch(r"```(?:json)?[ \t]*\r?\n(.*?)\r?\n```", raw_reply,
+                                  re.IGNORECASE | re.DOTALL)
+            if fenced:
+                raw_reply = fenced.group(1)
+            analysis = json.loads(raw_reply, object_pairs_hook=unique_analysis_fields)
             if not isinstance(analysis, dict):
                 raise ValueError("Analysis must be an object")
             score = analysis.get("compatibility_score")

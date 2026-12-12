@@ -42,3 +42,18 @@ class CompatibilityEndpointTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_json_fence_variants_and_duplicate_analysis_fields():
+    import pytest
+
+    agent = DigitalTwinAgent("test", Mock(search=Mock(return_value=[])))
+    fields = CompatibilityTests()
+    fields.setUp()
+    raw = json.dumps(fields.valid)
+    for label in ["", "json", "JSON"]:
+        agent._call_openrouter_with_fallbacks = Mock(return_value=f"```{label}\r\n{raw}\r\n```")
+        assert agent.analyze_compatibility("job") == fields.valid
+    agent._call_openrouter_with_fallbacks = Mock(return_value='{"compatibility_score":77,' + raw[1:])
+    with pytest.raises(AnalysisUnavailable):
+        agent.analyze_compatibility("job")
