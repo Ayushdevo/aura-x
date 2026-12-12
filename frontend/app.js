@@ -415,7 +415,7 @@ document.addEventListener("DOMContentLoaded", () => {
         clearChatBtn.disabled = true;
 
         // 1. Render User Message
-        appendMessage("user", messageText);
+        const pendingMessage = appendMessage("user", messageText);
         chatInput.value = "";
 
         // Scroll to bottom
@@ -445,9 +445,14 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const data = await response.json();
+            if (typeof data?.reply !== "string" || !data.reply.trim()) {
+                throw new Error("The assistant returned no reply");
+            }
             appendMessage("assistant", data.reply);
         } catch (error) {
             typingEl.remove();
+            pendingMessage?.remove?.();
+            if (!chatInput.value) chatInput.value = messageText;
             appendMessage("assistant", `Error: ${error.message}. Please verify the API connection or your OpenRouter key limits.`);
         } finally {
             isSendingMessage = false;

@@ -37,3 +37,21 @@ test('controls recover when the request fails', async () => {
   assert.equal(ctx.sendBtn.disabled, false);
   assert.equal(ctx.clearChatBtn.disabled, false);
 });
+
+test('a missing reply restores the draft and removes its provisional bubble', async () => {
+  let removed = false;
+  const messages = [];
+  const ctx = { chatInput: { value: 'retry this' }, sendBtn: {}, clearChatBtn: {}, sessionId: 's',
+    chatMessages: {},
+    appendMessage(role, text) {
+      messages.push([role, text]);
+      return { remove() { removed = true; } };
+    },
+    appendTypingIndicator: () => ({ remove() {} }),
+    fetch: async () => ({ok: true, json: async () => ({})}),
+  };
+  await runInNewContext(`${code}\nsendMessage`, ctx)();
+  assert.equal(ctx.chatInput.value, 'retry this');
+  assert.equal(removed, true);
+  assert.match(messages.at(-1)[1], /returned no reply/);
+});
