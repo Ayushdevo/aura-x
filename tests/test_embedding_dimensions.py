@@ -23,6 +23,24 @@ class EmbeddingDimensionsTests(unittest.TestCase):
             self.assertEqual(self.db.search('Python'), self.db.chunks)
             self.assertEqual(self.db.search('Rust'), [])
 
+    def test_keyword_only_index_does_not_send_the_query_to_the_provider(self):
+        self.db.fetch_embedding_remote = Mock(side_effect=AssertionError("no comparable index"))
+        for vectors in ([], [[0.0, 0.0]], [[float("inf"), 0.0]]):
+            self.db.embeddings = vectors
+            self.assertEqual(self.db.search("Python"), self.db.chunks)
+            self.db.fetch_embedding_remote.assert_not_called()
+
+    def test_empty_search_does_not_send_the_query_to_the_provider(self):
+        self.db.fetch_embedding_remote = Mock()
+        self.assertEqual(self.db.search("   "), [])
+        self.assertEqual(self.db.search("Python", limit=0), [])
+        self.db.fetch_embedding_remote.assert_not_called()
+
+    def test_usable_vectors_still_support_semantic_only_matches(self):
+        self.db.fetch_embedding_remote = Mock(return_value=[1.0, 0.0])
+        self.assertEqual(self.db.search("programming"), self.db.chunks)
+        self.db.fetch_embedding_remote.assert_called_once_with("programming")
+
     def test_cosine_rejects_incompatible_vectors(self):
         for left, right in [([1.0], [1.0, 0.0]), ([float('nan')], [1.0]), ([], [])]:
             with self.assertRaises(ValueError):

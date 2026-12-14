@@ -236,21 +236,23 @@ class LightweightVectorDB:
         return len(intersection) / len(query_words)
 
     def search(self, query: str, limit: int = 3) -> list:
-        """Search the database using cosine similarity of embeddings, with Jaccard overlap fallback."""
+        """Rank with embeddings when available, otherwise by local keyword overlap."""
+        if not query.strip() or limit <= 0 or not self.chunks:
+            return []
         results = []
-        use_fallback = False
+        # A remote query is pointless without at least one corresponding
+        # nonzero document vector in the local index.
+        has_index = any(
+            self.valid_vector(vector) and any(vector)
+            for vector in self.embeddings[:len(self.chunks)]
+        )
         query_vector = None
-
-        if self.api_key:
+        if self.api_key and has_index:
             try:
                 query_vector = self.fetch_embedding_remote(query)
-                if not self.valid_vector(query_vector) or not any(query_vector):
-                    use_fallback = True
             except Exception:
                 print("OpenRouter Embeddings API failed. Falling back to keyword search.")
-                use_fallback = True
-        else:
-            use_fallback = True
+        use_fallback = not self.valid_vector(query_vector) or not any(query_vector)
 
         for i, chunk in enumerate(self.chunks):
             if (use_fallback or i >= len(self.embeddings)
