@@ -55,3 +55,22 @@ test('a missing reply restores the draft and removes its provisional bubble', as
   assert.equal(removed, true);
   assert.match(messages.at(-1)[1], /returned no reply/);
 });
+
+test('a provider outage restores the draft without asking the visitor for an API key', async () => {
+  let removed = false;
+  const messages = [];
+  const ctx = { chatInput: { value: 'my original draft' }, sendBtn: {}, clearChatBtn: {}, sessionId: 's',
+    chatMessages: {},
+    appendMessage(role, text) {
+      messages.push([role, text]);
+      return { remove() { removed = true; } };
+    },
+    appendTypingIndicator: () => ({ remove() {} }),
+    fetch: async () => ({ok: false, status: 503, json: async () => ({detail: 'The assistant is temporarily unavailable'})}),
+  };
+  await runInNewContext(`${code}\nsendMessage`, ctx)();
+  assert.equal(ctx.chatInput.value, 'my original draft');
+  assert.equal(removed, true);
+  assert.match(messages.at(-1)[1], /temporarily unavailable/i);
+  assert.doesNotMatch(messages.at(-1)[1], /API key|OpenRouter/);
+});

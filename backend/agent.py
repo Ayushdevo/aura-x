@@ -6,6 +6,10 @@ import urllib.error
 import threading
 from backend.vector_db import LightweightVectorDB
 
+class ChatUnavailable(Exception):
+    """No provider supplied a usable chat reply."""
+
+
 class AnalysisUnavailable(Exception):
     """The provider did not return a usable compatibility analysis."""
 
@@ -139,8 +143,7 @@ CRITICAL FACTS & CONTEXT ABOUT ME:
             self.clean_session_history(session_id)
             return reply
         except Exception as e:
-            print(f"All chat completion models failed: {e}")
-            return "I apologize, but I am having trouble connecting to my reasoning engine right now. Let's try again in a moment."
+            raise ChatUnavailable("The assistant is temporarily unavailable") from e
 
     def analyze_compatibility(self, job_description: str) -> dict:
         """Reasoning engine to evaluate compatibility with a job description."""

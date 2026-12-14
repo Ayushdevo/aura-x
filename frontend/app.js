@@ -453,7 +453,7 @@ document.addEventListener("DOMContentLoaded", () => {
             typingEl.remove();
             pendingMessage?.remove?.();
             if (!chatInput.value) chatInput.value = messageText;
-            appendMessage("assistant", `Error: ${error.message}. Please verify the API connection or your OpenRouter key limits.`);
+            appendMessage("assistant", `Error: ${error.message}. Try sending the message again.`);
         } finally {
             isSendingMessage = false;
             sendBtn.disabled = false;

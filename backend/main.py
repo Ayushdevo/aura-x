@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 from typing import Optional
 
 from backend.vector_db import LightweightVectorDB
-from backend.agent import AnalysisUnavailable, DigitalTwinAgent, sessions
+from backend.agent import AnalysisUnavailable, ChatUnavailable, DigitalTwinAgent, sessions
 
 logger = logging.getLogger(__name__)
 
@@ -80,6 +80,8 @@ def post_chat(payload: ChatRequest):
     try:
         reply = agent.chat(payload.session_id, payload.message)
         return {"reply": reply}
+    except ChatUnavailable as exc:
+        raise HTTPException(status_code=503, detail="The assistant is temporarily unavailable") from exc
     except Exception as e:
         logger.exception("Request processing failed")
         raise HTTPException(status_code=500, detail="Request processing failed") from e

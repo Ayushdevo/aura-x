@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import Mock
-from backend.agent import DigitalTwinAgent, sessions
+from backend.agent import ChatUnavailable, DigitalTwinAgent, sessions
 
 
 class ChatHistoryTests(unittest.TestCase):
@@ -13,7 +13,8 @@ class ChatHistoryTests(unittest.TestCase):
 
     def test_failed_turn_does_not_leave_an_orphaned_user_message(self):
         self.agent._call_openrouter_with_fallbacks = Mock(side_effect=[RuntimeError('offline'), 'OK'])
-        self.agent.chat('session', 'first attempt')
+        with self.assertRaises(ChatUnavailable):
+            self.agent.chat('session', 'first attempt')
         self.assertEqual(sessions['session'], [])
         self.agent.chat('session', 'second attempt')
         self.assertEqual(sessions['session'], [
