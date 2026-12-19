@@ -23,6 +23,9 @@ class LightweightVectorDB:
 
     def load_data(self):
         """Loads data and creates text chunks for vector indexing."""
+        # A reload changes chunk identities; cached vectors must not be reused.
+        self.chunks = []
+        self.embeddings = []
         if not os.path.exists(DATA_FILE):
             print(f"Data file {DATA_FILE} not found!")
             return
@@ -30,8 +33,6 @@ class LightweightVectorDB:
         with open(DATA_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        self.chunks = []
-        
         # 1. Personal Summary chunk
         p = data.get("personal_info", {})
         self.chunks.append({
@@ -277,3 +278,4 @@ if __name__ == "__main__":
     print(f"Chunks loaded: {len(db.chunks)}")
     for i, c in enumerate(db.chunks[:3]):
         print(f"Chunk {i+1} [{c['category']}]: {c['content'][:60]}...")
+
