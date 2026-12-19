@@ -120,8 +120,10 @@ class LightweightVectorDB:
                 result = json.loads(response.read().decode("utf-8"))
                 return result["data"][0]["embedding"]
         except Exception as e:
-            print(f"Error fetching embedding for text '{text[:20]}...': {e}")
-            raise e
+            # Queries and resume snippets can contain private information.
+            # Do not log their contents or provider-supplied exception text.
+            print(f"Embedding request failed: {type(e).__name__}")
+            raise
 
     def build_index(self, force_rebuild=False):
         """Builds or loads the vector index from cache file."""
