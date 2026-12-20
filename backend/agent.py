@@ -99,14 +99,15 @@ CRITICAL FACTS & CONTEXT ABOUT ME:
                         print(f"Successfully recovered using fallback model: {model}")
                     return reply
             except urllib.error.HTTPError as e:
-                error_body = e.read().decode("utf-8")
-                print(f"OpenRouter Model {model} failed with HTTPError: {e.code} - {error_body}")
+                # Provider response bodies may echo request content or credentials.
+                print(f"OpenRouter Model {model} failed with HTTPError: {e.code}")
+                e.close()
                 last_exception = e
                 # A rejected API credential cannot be fixed by switching models.
                 if e.code == 401:
                     raise
             except Exception as e:
-                print(f"OpenRouter Model {model} failed with general exception: {e}")
+                print(f"OpenRouter Model {model} failed with {type(e).__name__}")
                 last_exception = e
                 
         raise last_exception
@@ -198,7 +199,7 @@ Perform a deep analysis and output ONLY a valid JSON object matching the followi
                     raise ValueError(f"Invalid analysis field: {key}")
             return analysis
         except Exception as e:
-            print(f"Error during compatibility analysis: {e}")
+            print(f"Error during compatibility analysis: {type(e).__name__}")
             raise AnalysisUnavailable("Compatibility analysis is temporarily unavailable") from e
 
     def get_memory_log(self, session_id: str) -> list:
