@@ -273,7 +273,7 @@ class LightweightVectorDB:
 
         # Sort by score descending
         results.sort(key=lambda x: x[0], reverse=True)
-        return [chunk for score, chunk in results[:limit] if score > 0.05]
+        return [dict(chunk) for score, chunk in results[:limit] if score > 0.05]
 
 # Simple execution test
 if __name__ == "__main__":
