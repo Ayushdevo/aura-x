@@ -219,7 +219,8 @@ class LightweightVectorDB:
         scaled_a = [value / scale_a for value in vec_a]
         scaled_b = [value / scale_b for value in vec_b]
         dot_product = math.fsum(a * b for a, b in zip(scaled_a, scaled_b))
-        return dot_product / (math.hypot(*scaled_a) * math.hypot(*scaled_b))
+        similarity = dot_product / (math.hypot(*scaled_a) * math.hypot(*scaled_b))
+        return max(-1.0, min(1.0, similarity))
 
     def keyword_overlap_score(self, query: str, doc: str) -> float:
         """Fraction of query terms found in a document, excluding stop words."""
