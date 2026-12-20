@@ -205,7 +205,7 @@ Perform a deep analysis and output ONLY a valid JSON object matching the followi
     def get_memory_log(self, session_id: str) -> list:
         """Returns the conversation history saved in memory for review."""
         with _session_lock(session_id):
-            return list(sessions.get(session_id, []))
+            return [dict(message) for message in sessions.get(session_id, [])]
 
     def reset_session(self, session_id: str):
         """Clears memory for the current session."""
