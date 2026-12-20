@@ -192,12 +192,15 @@ Perform a deep analysis and output ONLY a valid JSON object matching the followi
                 raise ValueError("Analysis score must be an integer from 0 to 100")
             for key in ("matching_skills", "skills_to_learn", "strengths"):
                 value = analysis.get(key)
-                if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+                if not isinstance(value, list) or not all(isinstance(item, str) and item.strip() for item in value):
                     raise ValueError(f"Invalid analysis field: {key}")
             for key in ("gaps_analysis", "fit_verdict"):
-                if not isinstance(analysis.get(key), str):
+                if not isinstance(analysis.get(key), str) or not analysis[key].strip():
                     raise ValueError(f"Invalid analysis field: {key}")
-            return analysis
+            return {key: analysis[key] for key in (
+                "compatibility_score", "matching_skills", "skills_to_learn",
+                "strengths", "gaps_analysis", "fit_verdict",
+            )}
         except Exception as e:
             print(f"Error during compatibility analysis: {type(e).__name__}")
             raise AnalysisUnavailable("Compatibility analysis is temporarily unavailable") from e
