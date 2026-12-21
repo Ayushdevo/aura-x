@@ -76,7 +76,7 @@ CRITICAL FACTS & CONTEXT ABOUT ME:
         ]
         
         last_exception = None
-        for model in models_to_try:
+        for model in dict.fromkeys(models_to_try):
             print(f"Calling OpenRouter Chat API with model: {model}...")
             url = "https://openrouter.ai/api/v1/chat/completions"
             payload = json.dumps({
