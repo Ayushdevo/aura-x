@@ -58,9 +58,11 @@ CRITICAL FACTS & CONTEXT ABOUT ME:
 
     def clean_session_history(self, session_id: str, max_messages: int = 15):
         """Prunes session history to keep context windows reasonable."""
-        if session_id in sessions:
-            if len(sessions[session_id]) > max_messages * 2:
-                sessions[session_id] = sessions[session_id][-max_messages * 2:]
+        if type(max_messages) is not int or max_messages < 0:
+            raise ValueError("Memory limit must be a nonnegative integer")
+        with _session_lock(session_id):
+            if session_id in sessions and len(sessions[session_id]) > max_messages * 2:
+                sessions[session_id] = sessions[session_id][-max_messages * 2:] if max_messages else []
 
     def _call_openrouter_with_fallbacks(self, messages: list, temperature: float = 0.3) -> str:
         """Calls OpenRouter with the primary model, falling back sequentially to free models if needed."""
