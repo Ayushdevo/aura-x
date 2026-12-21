@@ -241,7 +241,11 @@ class LightweightVectorDB:
 
     def search(self, query: str, limit: int = 3) -> list:
         """Rank with embeddings when available, otherwise by local keyword overlap."""
-        if not query.strip() or limit <= 0 or not self.chunks:
+        if not isinstance(query, str):
+            raise ValueError("Search query must be text")
+        if type(limit) is not int or limit < 0:
+            raise ValueError("Search limit must be a nonnegative integer")
+        if not query.strip() or limit == 0 or not self.chunks:
             return []
         results = []
         # A remote query is pointless without at least one corresponding
