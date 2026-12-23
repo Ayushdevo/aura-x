@@ -23,9 +23,9 @@ class LightweightVectorDB:
 
     def load_data(self):
         """Loads data and creates text chunks for vector indexing."""
-        # A reload changes chunk identities; cached vectors must not be reused.
-        self.chunks = []
-        self.embeddings = []
+        # Stage a replacement locally; malformed data must not destroy the
+        # last usable index or expose a partially generated set of chunks.
+        chunks = []
         if not os.path.exists(DATA_FILE):
             print(f"Data file {DATA_FILE} not found!")
             return
@@ -35,7 +35,7 @@ class LightweightVectorDB:
 
         # 1. Personal Summary chunk
         p = data.get("personal_info", {})
-        self.chunks.append({
+        chunks.append({
             "category": "summary",
             "content": f"Name: {p.get('name')}\nTitle: {p.get('title')}\nLocation: {p.get('location')}\nSummary: {p.get('summary')}"
         })
@@ -44,7 +44,7 @@ class LightweightVectorDB:
         skills = data.get("skills", {})
         for category, items in skills.items():
             cat_name = category.replace("_", " ").title()
-            self.chunks.append({
+            chunks.append({
                 "category": f"skill_{category}",
                 "content": f"Ayush Tiwari's skills in {cat_name}: {', '.join(items)}."
             })
@@ -53,7 +53,7 @@ class LightweightVectorDB:
         experience = data.get("experience", [])
         for exp in experience:
             highlights = "\n".join([f"- {h}" for h in exp.get("highlights", [])])
-            self.chunks.append({
+            chunks.append({
                 "category": "experience",
                 "content": f"Work Experience at {exp.get('company')} in {exp.get('location')}.\nRole: {exp.get('role')} ({exp.get('duration')}).\nHighlights:\n{highlights}"
             })
@@ -62,7 +62,7 @@ class LightweightVectorDB:
         projects = data.get("projects", [])
         for proj in projects:
             details = "\n".join([f"- {d}" for d in proj.get("details", [])])
-            self.chunks.append({
+            chunks.append({
                 "category": "project",
                 "content": f"Project: {proj.get('name')} ({proj.get('date')}).\nTech Stack: {', '.join(proj.get('tech_stack', []))}.\nDetails:\n{details}"
             })
@@ -71,21 +71,21 @@ class LightweightVectorDB:
         education = data.get("education", [])
         for edu in education:
             coursework = f"\nRelevant Coursework: {', '.join(edu.get('coursework', []))}" if edu.get("coursework") else ""
-            self.chunks.append({
+            chunks.append({
                 "category": "education",
                 "content": f"Education: {edu.get('institution')} ({edu.get('location')}).\nDegree: {edu.get('degree') or edu.get('branch') or ''} ({edu.get('duration')}).{coursework}"
             })
 
         # 6. Certifications chunk
         certs = data.get("certifications", [])
-        self.chunks.append({
+        chunks.append({
             "category": "certifications",
             "content": f"Ayush Tiwari's professional certifications:\n" + "\n".join([f"- {c}" for c in certs])
         })
 
         # 7. Achievements chunk
         achievements = data.get("key_achievements", [])
-        self.chunks.append({
+        chunks.append({
             "category": "achievements",
             "content": f"Key Achievements and Honors:\n" + "\n".join([f"- {a}" for a in achievements])
         })
@@ -93,10 +93,13 @@ class LightweightVectorDB:
         # 8. Predefined Q&As
         qa_pairs = data.get("qa_pairs", [])
         for qa in qa_pairs:
-            self.chunks.append({
+            chunks.append({
                 "category": "qa",
                 "content": f"Question: {qa.get('question')}\nAnswer: {qa.get('answer')}"
             })
+        # Commit only after all chunks were generated successfully.
+        self.chunks = chunks
+        self.embeddings = []
 
     def fetch_embedding_remote(self, text: str) -> list:
         """Call OpenRouter Embeddings API using urllib to avoid dependency bloat."""
