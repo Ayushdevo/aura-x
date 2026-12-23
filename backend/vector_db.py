@@ -248,11 +248,12 @@ class LightweightVectorDB:
         if not query.strip() or limit == 0 or not self.chunks:
             return []
         results = []
-        # A remote query is pointless without at least one corresponding
-        # nonzero document vector in the local index.
-        has_index = any(
-            self.valid_vector(vector) and any(vector)
-            for vector in self.embeddings[:len(self.chunks)]
+        # Cosine and keyword overlap scores are not interchangeable. A partial
+        # index therefore uses one local ranking mode for the entire query.
+        has_index = (
+            len(self.embeddings) == len(self.chunks)
+            and all(self.valid_vector(vector) and any(vector) for vector in self.embeddings)
+            and len({len(vector) for vector in self.embeddings}) == 1
         )
         query_vector = None
         if self.api_key and has_index:
@@ -260,13 +261,13 @@ class LightweightVectorDB:
                 query_vector = self.fetch_embedding_remote(query)
             except Exception:
                 print("OpenRouter Embeddings API failed. Falling back to keyword search.")
-        use_fallback = not self.valid_vector(query_vector) or not any(query_vector)
+        use_fallback = (
+            not has_index or not self.valid_vector(query_vector) or not any(query_vector)
+            or len(query_vector) != len(self.embeddings[0])
+        )
 
         for i, chunk in enumerate(self.chunks):
-            if (use_fallback or i >= len(self.embeddings)
-                    or not self.valid_vector(self.embeddings[i])
-                    or len(query_vector) != len(self.embeddings[i])
-                    or all(x == 0.0 for x in self.embeddings[i])):
+            if use_fallback:
                 # If embeddings failed or not available, use keyword overlap score
                 score = self.keyword_overlap_score(query, chunk["content"])
             else:
