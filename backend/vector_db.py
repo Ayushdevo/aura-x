@@ -154,6 +154,11 @@ class LightweightVectorDB:
             except Exception as e:
                 print(f"Failed to read embedding cache: {e}")
 
+        # Offline mode needs no placeholder vectors or provider calls.
+        if not self.api_key:
+            self.embeddings = []
+            return
+
         # If cache invalid or missing, build it
         print("Building vector index...")
         self.embeddings = []
