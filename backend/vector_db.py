@@ -155,7 +155,7 @@ class LightweightVectorDB:
                         print("Vector index loaded from cache.")
                         return
             except Exception as e:
-                print(f"Failed to read embedding cache: {e}")
+                print(f"Failed to read embedding cache: {type(e).__name__}")
 
         # Offline mode needs no placeholder vectors or provider calls.
         if not self.api_key:
@@ -190,7 +190,7 @@ class LightweightVectorDB:
                 self._save_cache()
                 print("Vector index cached successfully.")
             except Exception as e:
-                print(f"Failed to save embedding cache: {e}")
+                print(f"Failed to save embedding cache: {type(e).__name__}")
 
     def _save_cache(self):
         path = Path(CACHE_FILE)

@@ -34,7 +34,7 @@ db = LightweightVectorDB(api_key=OPENROUTER_API_KEY)
 try:
     db.build_index()
 except Exception as e:
-    print(f"Error during initialization of vector index: {e}")
+    logger.warning("Vector index initialization failed (%s)", type(e).__name__)
 
 agent = DigitalTwinAgent(api_key=OPENROUTER_API_KEY, db=db, model=MODEL_NAME)
 
@@ -83,8 +83,8 @@ def post_chat(payload: ChatRequest):
     except ChatUnavailable as exc:
         raise HTTPException(status_code=503, detail="The assistant is temporarily unavailable") from exc
     except Exception as e:
-        logger.exception("Request processing failed")
-        raise HTTPException(status_code=500, detail="Request processing failed") from e
+        logger.error("Request processing failed (%s)", type(e).__name__)
+        raise HTTPException(status_code=500, detail="Request processing failed") from None
 
 @app.post("/api/analyze-compatibility")
 def post_analyze_compatibility(payload: CompatibilityRequest):
@@ -97,8 +97,8 @@ def post_analyze_compatibility(payload: CompatibilityRequest):
     except AnalysisUnavailable as e:
         raise HTTPException(status_code=503, detail="Compatibility analysis is temporarily unavailable") from e
     except Exception as e:
-        logger.exception("Request processing failed")
-        raise HTTPException(status_code=500, detail="Request processing failed") from e
+        logger.error("Request processing failed (%s)", type(e).__name__)
+        raise HTTPException(status_code=500, detail="Request processing failed") from None
 
 @app.post("/api/reset-session")
 def post_reset_session(payload: ResetRequest):
