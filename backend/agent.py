@@ -124,6 +124,21 @@ CRITICAL FACTS & CONTEXT ABOUT ME:
         with _session_lock(session_id):
             return self._chat(session_id, user_message)
 
+    @staticmethod
+    def _recent_turns(history: list, max_chars: int = 32000) -> list:
+        # Retain a contiguous suffix of complete pairs; the new question and
+        # retrieved profile context are supplied separately.
+        turns = []
+        remaining = max_chars
+        for index in range(len(history) - 2, max(-1, len(history) - 29), -2):
+            pair = history[index:index + 2]
+            size = sum(len(message["content"]) for message in pair)
+            if size > remaining:
+                break
+            remaining -= size
+            turns[0:0] = [dict(message) for message in pair]
+        return turns
+
     def _chat(self, session_id: str, user_message: str) -> str:
         """Processes chat messages, retrieves context from vector DB, and queries the LLM."""
         if session_id not in sessions:
@@ -135,7 +150,7 @@ CRITICAL FACTS & CONTEXT ABOUT ME:
 
         # Keep the new turn provisional until the provider succeeds. A failed
         # request must not leave an unanswered user message in future history.
-        conversation_messages = [dict(msg) for msg in sessions[session_id][-28:]]
+        conversation_messages = self._recent_turns(sessions[session_id])
         conversation_messages.append({"role": "user", "content": user_message})
 
         # 3. Call OpenRouter with system instructions and chat logs
