@@ -66,6 +66,8 @@ CRITICAL FACTS & CONTEXT ABOUT ME:
 
     def _call_openrouter_with_fallbacks(self, messages: list, temperature: float = 0.3) -> str:
         """Calls OpenRouter with the primary model, falling back sequentially to free models if needed."""
+        if not self.api_key or not self.api_key.strip():
+            raise ValueError("OpenRouter API key is not configured")
         # Main model first, then free models that do not require funds
         models_to_try = [
             self.model, 
@@ -94,7 +96,10 @@ CRITICAL FACTS & CONTEXT ABOUT ME:
             try:
                 with urllib.request.urlopen(req, timeout=25) as response:
                     result = json.loads(response.read().decode("utf-8"))
-                    reply = result["choices"][0]["message"]["content"]
+                    choice = result["choices"][0]
+                    if choice.get("finish_reason") in {"length", "tool_calls", "content_filter", "error"}:
+                        raise ValueError("Provider did not complete a usable text reply")
+                    reply = choice["message"]["content"]
                     if not isinstance(reply, str) or not reply.strip():
                         raise ValueError("Provider returned an empty or non-text reply")
                     if model != self.model:
