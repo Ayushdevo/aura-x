@@ -103,7 +103,7 @@ class LightweightVectorDB:
 
     def fetch_embedding_remote(self, text: str) -> list:
         """Call OpenRouter Embeddings API using urllib to avoid dependency bloat."""
-        if not self.api_key:
+        if not isinstance(self.api_key, str) or not self.api_key.strip():
             raise ValueError("API key missing for embedding generation.")
 
         url = "https://openrouter.ai/api/v1/embeddings"
@@ -113,7 +113,7 @@ class LightweightVectorDB:
         }).encode("utf-8")
 
         req = urllib.request.Request(url, data=payload)
-        req.add_header("Authorization", f"Bearer {self.api_key}")
+        req.add_header("Authorization", f"Bearer {self.api_key.strip()}")
         req.add_header("Content-Type", "application/json")
         req.add_header("HTTP-Referer", "https://localhost:8000")
         req.add_header("X-Title", "Ayush Tiwari Portfolio Twin")
@@ -158,7 +158,7 @@ class LightweightVectorDB:
                 print(f"Failed to read embedding cache: {type(e).__name__}")
 
         # Offline mode needs no placeholder vectors or provider calls.
-        if not self.api_key:
+        if not isinstance(self.api_key, str) or not self.api_key.strip():
             self.embeddings = []
             return
 
