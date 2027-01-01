@@ -88,7 +88,7 @@ CRITICAL FACTS & CONTEXT ABOUT ME:
             }).encode("utf-8")
 
             req = urllib.request.Request(url, data=payload)
-            req.add_header("Authorization", f"Bearer {self.api_key}")
+            req.add_header("Authorization", f"Bearer {self.api_key.strip()}")
             req.add_header("Content-Type", "application/json")
             req.add_header("HTTP-Referer", "https://localhost:8000")
             req.add_header("X-Title", "Ayush Tiwari Portfolio Twin")
